@@ -1,6 +1,6 @@
 # dotfiles
 
-새 맥에 개발 환경을 한 번에 설치하는 스크립트와 설정 파일이에요. Apple Silicon 맥 전용이에요.
+새 맥에 개발 환경을 한 번에 설치하는 스크립트와 설정 파일이에요. Apple Silicon 맥에서는 전부, Intel 맥에서는 일부만 설치해요([Intel 맥](#intel-맥) 참고).
 
 ## 설치
 
@@ -18,12 +18,21 @@ git clone https://github.com/kimsunhak/dotfiles.git ~/dotfiles
 | 명령 | 하는 일 |
 |---|---|
 | `./init.sh` | 전체 설치 |
-| `./init.sh brew` | Homebrew 설치 |
+| `./init.sh brew` | Homebrew 설치 (Apple Silicon만) |
 | `./init.sh cli` | CLI 도구와 Oh My Zsh 설치 |
 | `./init.sh apps` | GUI 앱 설치 |
 | `./init.sh link` | 설정 파일 연결 |
 
 여러 번 실행해도 괜찮아요. 이미 설치하거나 연결한 항목은 건너뛰어요.
+
+## Intel 맥
+
+Homebrew는 Intel 맥 지원을 끝내는 중이에요. 새 Intel용 설치 파일을 만들지 않고, 2027년 9월 이후에는 실행도 막을 예정이에요([Homebrew 지원 정책](https://docs.brew.sh/Support-Tiers)). 그래서 `init.sh`는 Intel 맥에서 이렇게 동작해요.
+
+- **Homebrew가 이미 있으면** 아래 항목을 설치하고 설정을 연결해요. 건너뛴 항목은 화면에 알려 줘요.
+  - CLI 도구: gh, gitleaks, make, nvm, tcping, tmux, zsh-autosuggestions, zsh-syntax-highlighting. gh와 tmux는 소스에서 빌드해서 오래 걸려요.
+  - GUI 앱: Ardia와 Herdr을 뺀 전부. Raycast는 macOS 15까지만 설치해요.
+- **Homebrew가 없으면** Oh My Zsh 설치와 설정 연결만 하고, 직접 설치할 목록을 보여 줘요. 공식 설치 스크립트가 Intel 맥에서 중단되기 때문이에요.
 
 ## 담긴 것
 
@@ -67,8 +76,9 @@ git clone https://github.com/kimsunhak/dotfiles.git ~/dotfiles
 
 ## 테스트
 
-임시 홈 폴더에서 연결과 백업 동작을 확인해요. 실제 홈은 바꾸지 않아요.
+임시 홈 폴더와 가짜 `brew`로 확인해요. 실제 홈은 바꾸지 않고, 앱도 설치하지 않아요.
 
 ```bash
 ./tests/link.test.sh
+./tests/install.test.sh
 ```

@@ -1,7 +1,14 @@
 # 도구를 아직 설치하지 않은 맥에서도 셸이 떠야 해서, 외부 파일은 있을 때만 읽는다.
 # 함수로 묶으면 읽은 파일의 typeset 변수가 함수 안에 갇히므로 매번 풀어 쓴다.
 
-BREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
+# 로그인 셸이 아니면 HOMEBREW_PREFIX 가 없다
+if [[ -n "$HOMEBREW_PREFIX" ]]; then
+  BREW_PREFIX="$HOMEBREW_PREFIX"
+elif [[ -d /opt/homebrew ]]; then
+  BREW_PREFIX=/opt/homebrew
+else
+  BREW_PREFIX=/usr/local
+fi
 
 # Oh My Zsh
 export ZSH="$HOME/.oh-my-zsh"

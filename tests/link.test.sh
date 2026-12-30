@@ -1,29 +1,10 @@
 #!/bin/bash
 # init.sh link 의 공개 동작을 임시 HOME 에서 검증한다. 실제 홈은 건드리지 않는다.
-set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SANDBOX="$(mktemp -d)"
-trap 'rm -rf "$SANDBOX"' EXIT
-FAILED=0
-
-check() {
-    local name="$1"
-    shift
-    if "$@"; then
-        echo "ok   - $name"
-    else
-        echo "FAIL - $name"
-        FAILED=1
-    fi
-}
-
-new_home() { mktemp -d "$SANDBOX/home.XXXXXX"; }
 run_link() { HOME="$1" "$ROOT/init.sh" link > "$1/.out" 2>&1; }
 links_to() { [ -L "$1" ] && [ "$(readlink "$1")" = "$2" ]; }
 backup_of() { find "$1/.dotfiles-backup" -path "*/$2" 2>/dev/null | head -1; }
-is_empty() { [ -z "$1" ]; }
-same_text() { [ "$1" = "$2" ]; }
 
 # 빈 홈
 home="$(new_home)"
@@ -65,6 +46,12 @@ run_link "$home"
 check "저장소의 .gitconfig 에는 신원이 없다" is_empty "$(HOME="$home" git config --global --includes user.email)"
 printf '[user]\n\temail = me@example.com\n' > "$home/.gitconfig.local"
 check ".gitconfig.local 의 신원을 읽는다" same_text "$(HOME="$home" git config --global --includes user.email)" "me@example.com"
+
+# git 이 gh 로 로그인한다. GUI 앱처럼 PATH 에 Homebrew 가 없어도 찾아야 한다
+if [ -x /opt/homebrew/bin/gh ] || [ -x /usr/local/bin/gh ]; then
+    password="$(printf 'protocol=https\nhost=github.com\n\n' | env -i HOME="$home" PATH=/usr/bin:/bin GH_TOKEN=fake-token GIT_TERMINAL_PROMPT=0 git credential fill 2>&1 | sed -n 's/^password=//p')"
+    check "PATH 에 gh 가 없어도 git 이 gh 로 로그인한다" same_text "$password" "fake-token"
+fi
 
 # 도구가 하나도 없는 홈에서도 셸이 오류 없이 뜬다
 home="$(new_home)"
