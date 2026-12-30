@@ -1,0 +1,4 @@
+# gh 로그인 이름과 git 이메일을 짝지으면 gh auth switch 때 git 신원도 바뀐다
+# GIT_EMAILS[my-login]="me@example.com"
+
+# 회사용 alias, API 키도 여기에 둔다
